@@ -351,6 +351,27 @@ body::before {
   background: #fff;
 }
 
+.multi-reflection {
+  display: grid;
+  gap: 1rem;
+}
+
+.multi-reflection-field {
+  display: grid;
+  gap: 0.55rem;
+}
+
+.multi-reflection-label {
+  font-size: 1.05rem;
+  font-weight: 800;
+  line-height: 1.35;
+}
+
+.multi-reflection .reflection-input {
+  margin-top: 0;
+  min-height: 90px;
+}
+
 .question-navigation {
   grid-column: 1 / -1;
   width: 100%;

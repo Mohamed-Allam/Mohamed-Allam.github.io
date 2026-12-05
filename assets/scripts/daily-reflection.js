@@ -64,12 +64,20 @@ const questions = [
     textHint: "How many cups did you have?"
   },
   {
-    text: "What could we have done better?",
-    yesLabel: "I reflected on this",
-    noLabel: "Not yet",
-    enableTextarea: true,
-    enableTextHint: true,
-    textHint: "Write your reflection..."
+    text: "Reflect on your Actions today",
+    type: "multiText",
+    fields: [
+      {
+        key: "towardsMoves",
+        label: "a) What toward moves have you done today?",
+        placeholder: "Write your toward moves..."
+      },
+      {
+        key: "awayMoves",
+        label: "b) What away moves have you done today?",
+        placeholder: "Write your away moves..."
+      }
+    ]
   },
   {
     text: "Were you aware that life and everything which is happening is just a temporary phase in your existence and not the final destination?",

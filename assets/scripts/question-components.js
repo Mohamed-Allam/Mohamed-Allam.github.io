@@ -52,10 +52,30 @@
     index
   });
 
+  const renderMultiTextQuestion = ({ question, index }) => `
+    <div class="multi-reflection">
+      ${question.fields.map((field, fieldIndex) => `
+        <div class="multi-reflection-field">
+          <label class="multi-reflection-label" for="reflection-${index}-${fieldIndex}">
+            ${escapeHTML(field.label)}
+          </label>
+          <textarea
+            id="reflection-${index}-${fieldIndex}"
+            class="reflection-input"
+            rows="3"
+            placeholder="${escapeHTML(field.placeholder || "Write your reflection...")}"
+            data-reflection-key="${escapeHTML(field.key)}"
+          ></textarea>
+        </div>
+      `).join("")}
+    </div>
+  `;
+
   const questionRenderers = new Map([
     ["choice", renderChoiceQuestion],
     ["yesNo", renderChoiceQuestion],
-    ["text", renderTextQuestion]
+    ["text", renderTextQuestion],
+    ["multiText", renderMultiTextQuestion]
   ]);
 
   const registerQuestionComponent = (type, renderer) => {
@@ -108,11 +128,26 @@
     });
   };
 
-  const getReflectionValue = (root) => (
-    root.querySelector(".reflection-input")?.value.trim() || ""
-  );
+  const getReflectionValue = (root) => {
+    const keyedInputs = [...root.querySelectorAll("[data-reflection-key]")];
+    if (keyedInputs.length) {
+      return Object.fromEntries(
+        keyedInputs.map((input) => [input.dataset.reflectionKey, input.value.trim()])
+      );
+    }
+
+    return root.querySelector(".reflection-input")?.value.trim() || "";
+  };
 
   const setReflectionValue = (root, value) => {
+    const keyedInputs = [...root.querySelectorAll("[data-reflection-key]")];
+    if (keyedInputs.length) {
+      keyedInputs.forEach((input) => {
+        input.value = value?.[input.dataset.reflectionKey] || "";
+      });
+      return;
+    }
+
     const input = root.querySelector(".reflection-input");
     if (input) input.value = value || "";
   };
