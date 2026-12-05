@@ -1,6 +1,7 @@
 (function attachQuestionFlow(global) {
   const design = global.ReflectionDesign;
   const {
+    applyMultiSelectedAnswer,
     applySelectedAnswer,
     getReflectionValue,
     renderQuestionView,
@@ -109,6 +110,15 @@
       answerStatus.textContent = `${selected?.textContent.trim() || "Answer"} selected. You can add a comment or choose Next.`;
     };
 
+    const chooseMultiAnswer = (key, answer) => {
+      if (isTransitioning) return;
+
+      applyMultiSelectedAnswer(questionMount, key, answer);
+      saveCurrentResponse();
+      playSound(answer);
+      answerStatus.textContent = `${answer === "yes" ? "Yes" : "No"} selected. You can answer the other parts or choose Next.`;
+    };
+
     const renderQuestion = (direction = "forward") => {
       if (currentQuestion >= questions.length) {
         questionMount.innerHTML = "";
@@ -134,6 +144,9 @@
       questionMount.querySelectorAll("[data-answer]").forEach((button) => {
         button.addEventListener("click", () => chooseAnswer(button.dataset.answer));
       });
+      questionMount.querySelectorAll("[data-multi-answer]").forEach((button) => {
+        button.addEventListener("click", () => chooseMultiAnswer(button.dataset.multiKey, button.dataset.multiAnswer));
+      });
       questionMount.querySelector(".next-button").addEventListener("click", nextQuestion);
       questionMount.querySelector(".back-button").addEventListener("click", previousQuestion);
 
@@ -148,11 +161,15 @@
 
       const view = questionMount.querySelector(".question-view");
       saveCurrentResponse();
+      const reflection = responses[currentQuestion]?.reflection;
+      const hasReflection = typeof reflection === "string"
+        ? Boolean(reflection)
+        : Boolean(reflection && Object.values(reflection).some(Boolean));
       playSound("next");
       questionMount.querySelectorAll(".back-button, .answer-button, textarea, input").forEach((control) => {
         control.disabled = true;
       });
-      answerStatus.textContent = selectedAnswer
+      answerStatus.textContent = selectedAnswer || hasReflection
         ? "Moving to the next question."
         : "Question skipped. Moving to the next question.";
 

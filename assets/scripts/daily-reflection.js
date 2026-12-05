@@ -144,12 +144,22 @@ const questions = [
     textHint: ""
   },
   {
-    text: "Did you drink only two cups of coffee today?",
-    yesLabel: "Yes",
-    noLabel: "No",
-    enableTextarea: true,
-    enableTextHint: true,
-    textHint: "How many cups did you have?"
+    text: "Reflect on your sleep and coffee today:",
+    type: "multiChoice",
+    fields: [
+      {
+        key: "bedtime",
+        label: "a) Did you go to bed at 11:30 pm yesterday?"
+      },
+      {
+        key: "wakeUp",
+        label: "b) Did you wake up at 6:30 am today?"
+      },
+      {
+        key: "coffee",
+        label: "c) Did you drink only two cups of coffee today?"
+      }
+    ]
   }
 ];
 

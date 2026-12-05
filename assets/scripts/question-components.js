@@ -71,11 +71,30 @@
     </div>
   `;
 
+  const renderMultiChoiceQuestion = ({ question }) => `
+    <div class="multi-choice-list">
+      ${question.fields.map((field) => `
+        <fieldset class="multi-choice-group">
+          <legend class="multi-choice-label">${escapeHTML(field.label)}</legend>
+          <div class="multi-choice-actions">
+            <button class="answer-button yes multi-choice-button" type="button" data-multi-key="${escapeHTML(field.key)}" data-multi-answer="yes">
+              <span>Yes</span>
+            </button>
+            <button class="answer-button no multi-choice-button" type="button" data-multi-key="${escapeHTML(field.key)}" data-multi-answer="no">
+              <span>No</span>
+            </button>
+          </div>
+        </fieldset>
+      `).join("")}
+    </div>
+  `;
+
   const questionRenderers = new Map([
     ["choice", renderChoiceQuestion],
     ["yesNo", renderChoiceQuestion],
     ["text", renderTextQuestion],
-    ["multiText", renderMultiTextQuestion]
+    ["multiText", renderMultiTextQuestion],
+    ["multiChoice", renderMultiChoiceQuestion]
   ]);
 
   const registerQuestionComponent = (type, renderer) => {
@@ -128,7 +147,25 @@
     });
   };
 
+  const applyMultiSelectedAnswer = (root, key, answer) => {
+    const buttons = [...root.querySelectorAll(`[data-multi-key="${key}"]`)];
+    buttons.forEach((button) => {
+      const isSelected = button.dataset.multiAnswer === answer;
+      button.classList.toggle("is-selected", isSelected);
+      button.classList.toggle("is-unselected", Boolean(answer) && !isSelected);
+    });
+  };
+
   const getReflectionValue = (root) => {
+    const multiChoiceButtons = [...root.querySelectorAll("[data-multi-answer]")];
+    if (multiChoiceButtons.length) {
+      return Object.fromEntries(
+        multiChoiceButtons
+          .filter((button) => button.classList.contains("is-selected"))
+          .map((button) => [button.dataset.multiKey, button.dataset.multiAnswer])
+      );
+    }
+
     const keyedInputs = [...root.querySelectorAll("[data-reflection-key]")];
     if (keyedInputs.length) {
       return Object.fromEntries(
@@ -140,6 +177,13 @@
   };
 
   const setReflectionValue = (root, value) => {
+    const multiChoiceButtons = [...root.querySelectorAll("[data-multi-answer]")];
+    if (multiChoiceButtons.length) {
+      [...new Set(multiChoiceButtons.map((button) => button.dataset.multiKey))]
+        .forEach((key) => applyMultiSelectedAnswer(root, key, value?.[key]));
+      return;
+    }
+
     const keyedInputs = [...root.querySelectorAll("[data-reflection-key]")];
     if (keyedInputs.length) {
       keyedInputs.forEach((input) => {
@@ -214,6 +258,7 @@
   };
 
   Object.assign(design, {
+    applyMultiSelectedAnswer,
     applySelectedAnswer,
     createCheckboxChoice,
     createTextField,
